@@ -1,0 +1,12 @@
+node_modules/
+package-lock.json
+test/output/
+.DS_Store
+
+# Personal working files, kept out of the public repo
+CLAUDE.md
+.claude/
+archive/
+# The mockups and the old test fixture embed a Mazda press photo that can't be redistributed
+mockups/
+test/fixtures/*.jpg

@@ -1,0 +1,27 @@
+{
+  "name": "mazda-card",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Home Assistant Lovelace card for Mazda vehicles on the Mazda Connected Services (mazda_cs) integration.",
+  "keywords": [
+    "home-assistant",
+    "homeassistant",
+    "hass",
+    "lovelace",
+    "custom-cards",
+    "mazda",
+    "mazda-connected-services"
+  ],
+  "module": "src/mazda-card.js",
+  "repository": "github:crash0verride11/mazda-card",
+  "author": "crash0verride11 <https://github.com/crash0verride11>",
+  "license": "MIT",
+  "scripts": {
+    "check": "node --check src/mazda-card.js",
+    "test": "node test/render-test.js",
+    "readme-images": "node test/render-test.js --readme"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

@@ -1,0 +1,30 @@
+# When a GitHub release is published, attach src/mazda-card.js to it as mazda-card.js.
+# HACS installs that release asset (hacs.json → filename), so every release needs it.
+# Before tagging: bump MC_VERSION in src/mazda-card.js and "version" in package.json to match the tag.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the card's version matches the tag
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          card=$(grep -oP 'MC_VERSION = "\K[^"]+' src/mazda-card.js)
+          if [ "$tag" != "$card" ]; then echo "Tag $tag but MC_VERSION is $card"; exit 1; fi
+      - name: Syntax check
+        run: node --check src/mazda-card.js
+      - name: Attach mazda-card.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp src/mazda-card.js mazda-card.js
+          gh release upload "$GITHUB_REF_NAME" mazda-card.js --clobber
