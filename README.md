@@ -23,7 +23,7 @@ One card for everything the car reports: a photo and a top-down status diagram, 
 - **Remote controls with a confirm step.** Lock, flash lights (pick 2, 10 or 30 flashes), hazards, and an optional garage door. Unlocking, turning hazards on and opening the garage take a second tap; the safe direction takes one.
 - **Maintenance at a glance.** Oil life with distance to the next change, the next service, and optional tire rotation tracking. A dot on the Details tab means something is due soon.
 - **History.** Odometer (all time or the last 21 days), last-drive fuel economy, fuel level and tire pressures, drawn from Home Assistant's long-term statistics. No other cards needed.
-- **Fits in.** Uses your theme's font and colors, works in light and dark, and tapping the name, location, fuel or range opens Home Assistant's own device page or more-info dialog.
+- **Fits in.** Uses your theme's font and colors, works in light and dark, and tapping the name, location, fuel, range, oil life, next oil change, tire rotation or a history figure opens Home Assistant's own device page or more-info dialog.
 
 ## Requirements
 
@@ -95,11 +95,11 @@ miles_per_year: sensor.mazda3_miles_per_year
 |------|--------|--------------|
 | `garage` | `cover` | A garage door button next to the car controls. |
 | `oil_change_date` | `input_datetime` | Last oil change, as months ago, beside the next oil change. |
-| `oil_change_odometer` | `input_number` | The odometer at the last oil change, and the "since oil change" figure in history. With `oil_change_date`, adds a **Log change** button that records today's date and the current odometer. |
+| `oil_change_odometer` | `input_number` | The odometer at the last oil change, and the "since oil change" figure in history. With `oil_change_date`, adds a **Changed** button that records today's date and the current odometer. |
 | `tire_rotation_date` | `input_datetime` | A tire rotation item in maintenance: months since the last rotation. |
 | `miles_per_year` | `sensor` | A distance-per-year figure in the odometer history. |
 
-The integration doesn't track oil changes or tire rotations, so those use [helpers](https://www.home-assistant.io/integrations/input_datetime/) you create once (**Settings → Devices & services → Helpers**). The card updates them when you tap **Log change**; set the rotation date yourself after a rotation.
+The integration doesn't track oil changes or tire rotations, so those use [helpers](https://www.home-assistant.io/integrations/input_datetime/) you create once (**Settings → Devices & services → Helpers**). The card updates them when you tap **Changed**; set the rotation date yourself after a rotation.
 
 **Thresholds and display**
 

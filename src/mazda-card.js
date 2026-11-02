@@ -71,6 +71,7 @@ const MC_ICON = {
   home: "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
   away: "M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 0 1 9.5 9 2.5 2.5 0 0 1 12 6.5 2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5z",
   alert: "M12 2 1 21h22L12 2zm-1 7h2v6h-2zm0 8h2v2h-2z",
+  oil: "M22,12.5C22,12.5 24,14.67 24,16A2,2 0 0,1 22,18A2,2 0 0,1 20,16C20,14.67 22,12.5 22,12.5M6,6H10A1,1 0 0,1 11,7A1,1 0 0,1 10,8H9V10H11C11.74,10 12.39,10.4 12.73,11L19.24,7.24L22.5,9.13C23,9.4 23.14,10 22.87,10.5C22.59,10.97 22,11.14 21.5,10.86L19.4,9.65L15.75,15.97C15.41,16.58 14.75,17 14,17H5A2,2 0 0,1 3,15V12A2,2 0 0,1 5,10H7V8H6A1,1 0 0,1 5,7A1,1 0 0,1 6,6M5,12V15H14L16.06,11.43L12.6,13.43L11.69,12H5M0.38,9.21L2.09,7.5C2.5,7.11 3.11,7.11 3.5,7.5C3.89,7.89 3.89,8.5 3.5,8.91L1.79,10.62C1.4,11 0.77,11 0.38,10.62C0,10.23 0,9.6 0.38,9.21Z", // mdi:oil
 };
 const svgI = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 
@@ -189,8 +190,9 @@ button:focus-visible,.carousel:focus-visible{outline:2px solid var(--mc-accent);
 .ring .t b{font-size:18px;font-weight:400;font-variant-numeric:tabular-nums}
 .ring .t span{display:block;font-size:9.5px;color:var(--mc-muted);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
 .oiltxt{display:grid;gap:3px;min-width:0}
-.logbtn{width:64px;height:64px;font-size:12px;font-weight:500;line-height:1.25;border:1px solid var(--mc-line);background:transparent;padding:0;cursor:pointer}
-.logbtn.confirm{background:var(--mc-warn-soft);border-color:var(--mc-warn);color:var(--mc-warn-t)}
+.logbtn{width:64px;min-height:64px;align-self:stretch;display:grid;justify-items:center;align-content:center;gap:6px;padding:0;border:0;border-right:1px solid var(--mc-line);background:transparent;font-size:12.5px;font-weight:500;cursor:pointer}
+.logbtn svg{width:24px;height:24px}
+.logbtn.confirm{background:var(--mc-sunk)}
 .svctile,.lastoil{display:grid;gap:3px;align-content:center;min-width:0}
 .lastoil{grid-column:2}
 .lastoil b{white-space:nowrap}
@@ -207,6 +209,7 @@ button:focus-visible,.carousel:focus-visible{outline:2px solid var(--mc-accent);
 .kv div:first-child{border-left:0;padding-left:0}
 .kv b{display:block;font-size:20px;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kv span{font-size:11px;color:var(--mc-muted)}
+.kv b small{font-size:11px;color:var(--mc-muted);margin-left:3px}
 .charthead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mc-muted)}
 .seg{display:inline-flex;background:var(--mc-sunk);padding:2px;gap:2px}
 .seg button{font-size:12px;font-weight:500;border:0;background:transparent;color:var(--mc-muted);padding:4px 10px;cursor:pointer}
@@ -384,7 +387,7 @@ class MazdaCard extends HTMLElement {
     <div class="t"><div><b class="oilpct"></b><span>life</span></div></div></div>
    <div class="oiltxt"><span class="lbl">Next oil change</span><div class="num"><b class="oildue"></b><span class="oildueu"></span></div></div></div>
    <div class="svctile svc"><span class="lbl">Next service</span><b class="svcv"></b><span class="meta svcm"></span></div>
-   <div class="oilside"><button class="logbtn" type="button">Log<br>change</button><div class="lastoil"><span class="lbl">Last oil change</span><b class="oillastv"></b><span class="meta oillastm"></span></div></div>
+   <div class="oilside"><button class="logbtn" type="button" aria-label="Log oil change">${svgI(MC_ICON.oil)}<span>Changed</span></button><div class="lastoil"><span class="lbl">Last oil change</span><b class="oillastv"></b><span class="meta oillastm"></span></div></div>
    <div class="svctile rot"><span class="lbl">Tire rotation</span><b class="rotv"></b><span class="meta rotm"></span></div>
   </div>
  </section>
@@ -423,6 +426,9 @@ class MazdaCard extends HTMLElement {
     tap(this._$(".loc"), () => this._moreInfo("tracker"));
     tap(this._$(".pctnum"), () => this._moreInfo("fuel_pct"));
     tap(this._$(".rngnum"), () => this._moreInfo("range"));
+    tap(this._$(".ring"), () => this._moreInfo("oil_life"));
+    tap(this._$(".oiltxt"), () => this._moreInfo("oil_due"));
+    tap(this._$(".rot"), () => this._moreInfo("tire_rotation_date"));
     this._$(".alerts").addEventListener("click", (e) => { if (e.target.closest(".more")) { this._showAll = !this._showAll; this._renderAlerts(); return; } go(1); });
 
     this._$(".c-lock").addEventListener("click", () => {
@@ -455,16 +461,21 @@ class MazdaCard extends HTMLElement {
     this.shadowRoot.addEventListener("keydown", (e) => { if (e.key === "Escape") this._flashMode(false); });
 
     this._$(".logbtn").addEventListener("click", () => {
-      const b = this._$(".logbtn");
-      if (!b.classList.contains("confirm")) { b.classList.add("confirm"); b.innerHTML = "Tap to<br>confirm"; clearTimeout(this._lt); this._lt = setTimeout(() => { b.classList.remove("confirm"); b.innerHTML = "Log<br>change"; }, 4000); return; }
-      clearTimeout(this._lt); b.classList.remove("confirm"); b.innerHTML = "Log<br>change";
+      const b = this._$(".logbtn"), t = b.querySelector("span");
+      if (!b.classList.contains("confirm")) { b.classList.add("confirm"); t.textContent = "Confirm"; clearTimeout(this._lt); this._lt = setTimeout(() => { b.classList.remove("confirm"); t.textContent = "Changed"; }, 4000); return; }
+      clearTimeout(this._lt); b.classList.remove("confirm"); t.textContent = "Changed";
       const d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       this._call("input_datetime", "set_datetime", { entity_id: this._e.oil_change_date, date: ds });
       const odo = this._n("odometer"); if (odo != null) this._call("input_number", "set_value", { entity_id: this._e.oil_change_odometer, value: Math.round(odo) });
       this._toast("Oil change logged");
     });
     this.shadowRoot.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { this._hist = b.dataset.t; this._renderHistory(); }));
-    this._$(".panelbox").addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { this._odoRange = b.dataset.r; this._renderHistory(); } });
+    const pb = this._$(".panelbox");
+    pb.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-r]"); if (b) { this._odoRange = b.dataset.r; this._renderHistory(); return; }
+      const f = e.target.closest("[data-k]"); if (f) this._moreInfo(f.dataset.k);
+    });
+    pb.addEventListener("keydown", (e) => { const f = e.target.closest("[data-k]"); if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this._moreInfo(f.dataset.k); } });
     this.shadowRoot.querySelectorAll(".ctab").forEach((b) => b.addEventListener("click", () => {
       const vs = this._$(".vstatus"); if (!vs.hidden && vs.offsetHeight) this._statusH = vs.offsetHeight;
       this._view = b.dataset.v;
@@ -629,31 +640,37 @@ class MazdaCard extends HTMLElement {
     const d = await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: start.toISOString(), end_time: end.toISOString(), statistic_ids: ids, period, types });
     this._cache[key] = { t: Date.now(), d }; return d;
   }
-  _kv(items) { return `<div class="kv">${items.filter(Boolean).map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>`; }
+  // Figures above the chart: [value, label, unit, card key]. The unit sits beside the value at label size;
+  // a figure with a card key opens that entity's more-info.
+  _kv(items) {
+    return `<div class="kv">${items.filter(Boolean).map(([v, l, u, k]) => {
+      const tap = k && this._has(k) ? ` class="tap" role="button" tabindex="0" data-k="${k}"` : "";
+      return `<div${tap}><b>${esc(v)}${u ? `<small>${esc(u)}</small>` : ""}</b><span>${esc(l)}</span></div>`;
+    }).join("")}</div>`;
+  }
   async _renderHistory(soft) {
     const box = this._$(".panelbox"); const t = this._hist;
     this.shadowRoot.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === t));
     const odo = this._n("odometer"), lm = this._n("oil_change_odometer"), du = this._u("odometer", "mi");
     let head = "", chartHead = "", spec;
     if (t === "odo") {
-      head = this._kv([[fmtInt(odo), "odometer"], this._has("miles_per_year") && [fmtInt(this._n("miles_per_year")), `${du} per year`],
-        lm != null && odo != null ? [fmtInt(odo - lm), "since oil change"] : [fmtInt(this._n("oil_due")), "to oil change"]]);
+      head = this._kv([[fmtInt(odo), "Odometer", du, "odometer"], this._has("miles_per_year") && [fmtInt(this._n("miles_per_year")), "Per year", this._u("miles_per_year", du), "miles_per_year"],
+        lm != null && odo != null ? [fmtInt(odo - lm), "Since oil change", du] : [fmtInt(this._n("oil_due")), "To oil change", this._u("oil_due", "mi"), "oil_due"]]);
       chartHead = `<div class="charthead"><span>${this._odoRange === "all" ? "Odometer by week, all time" : "Miles per day, last 21 days"}</span><div class="seg" role="group" aria-label="Odometer range"><button type="button" data-r="all" aria-pressed="${this._odoRange === "all"}">All time</button><button type="button" data-r="21" aria-pressed="${this._odoRange === "21"}">21 days</button></div></div>`;
       spec = this._odoRange === "all" ? { ids: [this._e.odometer], period: "week", days: 0, types: ["state", "max"], kind: "line", unit: du }
         : { ids: [this._e.odometer], period: "day", days: 21, types: ["change", "state", "max"], kind: "bar", unit: "mi", delta: true };
     } else if (t === "trip") {
-      head = this._kv([[fmt1(this._n("drive_distance")), this._u("drive_distance", "mi")], [fmtInt(this._n("drive_time")), "minutes"], [fmt1(this._n("drive_mpg")), this._u("drive_mpg", "mpg").toLowerCase()]]);
+      head = this._kv([[fmt1(this._n("drive_distance")), "Last drive", this._u("drive_distance", "mi"), "drive_distance"], [fmtInt(this._n("drive_time")), "Drive duration", this._u("drive_time", "min"), "drive_time"], [fmt1(this._n("drive_mpg")), "Efficiency", this._u("drive_mpg", "mpg").toLowerCase(), "drive_mpg"]]);
       chartHead = `<div class="charthead"><span>Last-drive ${esc(this._u("drive_mpg", "mpg"))}, daily average, last 21 days</span></div>`;
       spec = { ids: [this._e.drive_mpg], period: "day", days: 21, types: ["mean"], kind: "line", unit: "mpg" };
     } else if (t === "fuel") {
       const p = this._n("fuel_pct");
-      head = this._kv([[p == null ? "—" : Math.round(p) + "%", "in tank"], [fmtInt(this._n("range")), `${this._u("range", "mi")} range`], this._has("drive_consumption") && [fmt1(this._n("drive_consumption")), this._u("drive_consumption", "gal/100mi")]]);
+      head = this._kv([[p == null ? "—" : Math.round(p), "Remaining", "%", "fuel_pct"], [fmtInt(this._n("range")), "Range", this._u("range", "mi"), "range"], this._has("drive_consumption") && [fmt1(this._n("drive_consumption")), "Consumption", this._u("drive_consumption", "gal/100mi"), "drive_consumption"]]);
       chartHead = `<div class="charthead"><span>Fuel level, last 21 days</span></div>`;
       spec = { ids: [this._e.fuel_pct], period: "hour", days: 21, types: ["mean"], kind: "line", unit: "%", min0: true, max: 100 };
     } else {
       const v = ["fl", "fr", "rl", "rr"].map((k) => this._n("tire_" + k)).filter((x) => x != null);
-      const rd = parseDay(this._s("tire_rotation_date"));
-      head = this._kv([[v.length ? fmt1(v.reduce((s, x) => s + x, 0) / v.length) : "—", `avg ${this._u("tire_fl", "psi")}`], [this._on("tpms_fault") ? "Fault" : "OK", "TPMS"], this._has("tire_rotation_date") && [rd ? shortDate(rd) : "—", "last rotation"]]);
+      head = this._kv([[v.length ? fmt1(v.reduce((s, x) => s + x, 0) / v.length) : "—", "Average", this._u("tire_fl", "psi")], [this._on("tpms_fault") ? "Fault" : "OK", "TPMS", "", "tpms_fault"], this._has("tpms_battery") && [this._on("tpms_battery") ? "Low" : "OK", "TPMS battery", "", "tpms_battery"]]);
       chartHead = `<div class="charthead"><span>Pressure per tire, daily average, last 30 days</span></div><div class="legend"><span><i style="background:var(--mc-accent)"></i>Front left</span><span><i style="background:var(--mc-crit)"></i>Front right</span><span><i style="background:var(--mc-warn)"></i>Rear left</span><span><i style="background:var(--mc-muted)"></i>Rear right</span></div>`;
       spec = { ids: ["fl", "fr", "rl", "rr"].map((k) => this._e["tire_" + k]), period: "day", days: 30, types: ["mean"], kind: "line", unit: "psi", colors: ["var(--mc-accent)", "var(--mc-crit)", "var(--mc-warn)", "var(--mc-muted)"] };
     }
@@ -761,7 +778,7 @@ const MC_HELPERS = {
   device: "Leave empty to use the first Mazda found.",
   name: "Defaults to the vehicle's device name.",
   garage: "Adds a garage button next to the car controls.",
-  oil_change_date: "input_datetime helper. With the odometer helper, enables Log change.",
+  oil_change_date: "input_datetime helper. With the odometer helper, enables the Changed button.",
   oil_change_odometer: "input_number helper.",
   tire_rotation_date: "input_datetime helper. Shows the tire rotation item.",
   recommended_psi: "From the sticker on the driver's door jamb.",

@@ -77,6 +77,7 @@ const VEHICLE = [
   ["service_distance", "sensor.mazda3_next_maintenance_distance", "next_maintenance_distance", "3254.7", { unit_of_measurement: "mi" }],
   ["oil_level_warning", "binary_sensor.mazda3_oil_level_warning", "oil_level_warning", "off", {}],
   ["tpms_fault", "binary_sensor.mazda3_tire_pressure_system_fault", "tpms_system_fault", "off", {}],
+  ["tpms_battery", "binary_sensor.mazda3_tire_pressure_battery", "tpms_battery_warning", "off", {}],
 ];
 const EXTRAS = {
   "cover.garage_door": ["closed", {}],
@@ -162,9 +163,24 @@ async function run(browser, label, config, opts) {
   const detailsH = await height(".vdetails");
   await click('[data-r="21"]'); await page.waitForTimeout(300);
   await shot("details-odometer-21d");
-  for (const t of ["trip", "fuel", "tire"]) { await click(`.tab[data-t=${t}]`); await page.waitForTimeout(300); await shot(`details-${t}`); }
+  // Click every history figure that has an entity and record which more-info it opens.
+  const taps = async () => page.evaluate(() => {
+    const r = window.card.shadowRoot, got = [];
+    const on = (e) => got.push(e.detail.entityId);
+    window.card.addEventListener("hass-more-info", on);
+    const figs = [...r.querySelectorAll(".kv > div")].map((d) => { if (d.dataset.k) d.click(); return `${d.querySelector("span").textContent}${d.dataset.k ? "" : " (no tap)"}`; });
+    window.card.removeEventListener("hass-more-info", on);
+    return figs.map((f, i) => f.endsWith("(no tap)") ? f : `${f} -> ${got.shift()}`).join(", ");
+  });
+  const tapLog = [`odo: ${await taps()}`];
+  for (const t of ["trip", "fuel", "tire"]) { await click(`.tab[data-t=${t}]`); await page.waitForTimeout(300); await shot(`details-${t}`); tapLog.push(`${t}: ${await taps()}`); }
+  console.log(`${label} taps\n  ${tapLog.join("\n  ")}`);
   await click(".ctab[data-v=status]"); await click(".c-flash"); await page.waitForTimeout(500);
   await shot("status-flash-picker");
+  await page.keyboard.press("Escape"); await click(".ctab[data-v=details]"); await page.waitForTimeout(300);
+  if (!(await page.evaluate(() => window.card.shadowRoot.querySelector(".logbtn").hidden))) {
+    await click(".logbtn"); await page.waitForTimeout(250); await shot("details-oil-confirm");
+  }
   console.log(`${label}: Status ${statusH}px, Details ${detailsH}px`);
   await page.close();
   return errors.map((e) => `${label}: ${e}`);

@@ -4,7 +4,7 @@ The written record of what the card looks like and why, as of v3.0.0. The README
 
 ## Visual language
 
-- **Flat, close to the MyMazda app.** Square corners everywhere (buttons, tabs, gauge, chart frames, the Log change button) and 1px divider lines between items instead of filled or rounded tiles. Status color sits on top of that.
+- **Flat, close to the MyMazda app.** Square corners everywhere (buttons, tabs, gauge, chart frames, the Changed button) and 1px divider lines between items instead of filled or rounded tiles. Status color sits on top of that.
 - **Status color goes on text and icons**, not tile backgrounds. The one exception is an active control button, which gets a red tint behind a red icon.
 - **One deliberate rounded element:** the frosted pill behind the carousel dots, and the dots themselves.
 - **No custom fonts.** The card uses the theme font, `var(--ha-font-family-body, Roboto, Noto, sans-serif)`, so it matches the rest of the dashboard. Hierarchy comes from size and weight only: big numbers, small units, and no label where the unit already says what a number is.
@@ -41,9 +41,10 @@ The written record of what the card looks like and why, as of v3.0.0. The README
 - **Maintenance.**
   - A 2×2 grid split at the midpoint, with a divider between the columns:
     - Row 1: the oil life ring beside "Next oil change · N mi" | Next service (date, with "In X days, or X mi").
-    - Row 2: a square Log change button (two taps, ring-sized, text on two lines) under the ring, beside Last oil change ("N mo ago", with "At N mi" below) | Tire rotation ("N mo ago").
+    - Row 2: a Changed button under the ring, styled like the controls: `mdi:oil` icon over the label, no box, a 1px divider on its right, two taps with a grey "Confirm" state, beside Last oil change ("N mo ago", with "At N mi" below) | Tire rotation ("N mo ago").
+    - The oil life ring, Next oil change and Tire rotation open their more-info dialogs.
     - Last oil change and the button show when the oil helpers are configured; Tire rotation when its helper is. When an item is due soon, its label and value turn amber; the detail line stays neutral. Last oil change never turns amber.
-- **History.** Square segmented tabs: Odometer (default), Trips, Fuel, Tires. Each tab has three figures above the chart, split by dividers.
+- **History.** Square segmented tabs: Odometer (default), Trips, Fuel, Tires. Each tab has three figures above the chart, split by dividers. Each figure's unit sits beside the value at label size (11px, muted); labels are sentence case and name the figure, not the unit. Each figure opens its entity's more-info, except the ones with no single entity behind them (Since oil change, Average tire pressure). Tires shows average pressure, TPMS (OK / Fault) and TPMS battery (OK / Low).
   - Odometer opens on all time (weekly line) with a switch to the last 21 days (daily bars).
   - Charts are drawn by the card from `recorder/statistics_during_period` (long-term statistics), in square frames.
   - X-axis ticks: spans up to 60 days get a dashed gridline every Sunday, labelled with the date. Longer spans get a short tick each month, labels on Jan/Apr/Jul/Oct, and a stronger full-height line at each new year, labelled with the year. Past about 2½ years, only years are labelled.
