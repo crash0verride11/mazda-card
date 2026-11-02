@@ -98,6 +98,7 @@ miles_per_year: sensor.mazda3_miles_per_year
 | `oil_change_odometer` | `input_number` | The odometer at the last oil change, and the "since oil change" figure in history. With `oil_change_date`, adds a **Changed** button that records today's date and the current odometer. |
 | `tire_rotation_date` | `input_datetime` | A tire rotation item in maintenance: months since the last rotation. |
 | `miles_per_year` | `sensor` | A distance-per-year figure in the odometer history. |
+| `status_entity` | any | A chip left of the location with the entity's icon and state (On, Off), yellow when it's on. Tap for more-info. |
 
 The integration doesn't track oil changes or tire rotations, so those use [helpers](https://www.home-assistant.io/integrations/input_datetime/) you create once (**Settings → Devices & services → Helpers**). The card updates them when you tap **Changed**; set the rotation date yourself after a rotation.
 
@@ -111,6 +112,7 @@ The integration doesn't track oil changes or tire rotations, so those use [helpe
 | `service_soon_miles` | number | `500` | Distance before the next service or oil change that it counts as due soon. |
 | `rotation_months` | number | `6` | Months after the last rotation that the rotation counts as due. |
 | `body_color` | string | `#1b1e22` | Body color of the car in the status diagram. Any CSS color. |
+| `status_show_name` | boolean | `false` | Show the status chip entity's name instead of its state. |
 
 **Overriding entities**
 

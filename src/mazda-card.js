@@ -58,6 +58,7 @@ const MC_EXTRAS = {
   oil_change_odometer: "input_number",
   tire_rotation_date: "input_datetime",
   miles_per_year: "sensor",
+  status_entity: "any",
 };
 const MC_BY_TK = Object.fromEntries(Object.entries(MC_KEYS).map(([k, [dom, tk]]) => [`${dom}/${tk}`, k]));
 
@@ -81,7 +82,7 @@ const MC_CSS = `
  --mc-crit:var(--error-color,#db4437);--mc-warn:var(--warning-color,#ffa600);--mc-accent:var(--primary-color);
  --mc-crit-t:color-mix(in srgb,var(--mc-crit) 78%,var(--mc-fg));--mc-warn-t:color-mix(in srgb,var(--mc-warn) 68%,var(--mc-fg));
  --mc-crit-soft:color-mix(in srgb,var(--mc-crit) 13%,transparent);--mc-warn-soft:color-mix(in srgb,var(--mc-warn) 17%,transparent);
- --mc-tick-strong:color-mix(in srgb,var(--mc-fg) 35%,transparent);
+ --mc-tick-strong:color-mix(in srgb,var(--mc-fg) 35%,transparent);--mc-on:var(--state-light-active-color,#ffc107);
  --mc-body:var(--mazda-card-body-color,#1b1e22);--mc-glass:#5d6873;--mc-wheel:#8a929b;--mc-rim:color-mix(in srgb,var(--mc-fg) 30%,transparent);
  font-family:var(--ha-font-family-body,Roboto,Noto,sans-serif)}
 ha-card{overflow:hidden;padding:0;color:var(--mc-fg)}
@@ -134,6 +135,10 @@ button:focus-visible,.carousel:focus-visible{outline:2px solid var(--mc-accent);
 .vname{margin:0;font-weight:400;font-size:30px;line-height:1;letter-spacing:.05em}
 .loc{display:inline-flex;align-items:center;gap:6px;padding:6px 0 6px 14px;border-left:1px solid var(--mc-line);font-size:13px;font-weight:500;white-space:nowrap}
 .loc svg{width:15px;height:15px}
+.chips{display:flex;align-items:center;min-width:0}
+.stat{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-left:1px solid var(--mc-line);font-size:13px;font-weight:500;white-space:nowrap}
+.stat ha-state-icon{--mdc-icon-size:15px;display:inline-flex}
+.stat.on{color:var(--mc-on)}
 
 /* alerts */
 .alerts{display:grid;gap:3px;padding:8px 18px;background:var(--mc-crit-soft);cursor:pointer}
@@ -319,6 +324,7 @@ class MazdaCard extends HTMLElement {
     $(".oilside").hidden = !(this._has("oil_change_date") || this._has("oil_change_odometer"));
     $(".logbtn").hidden = !this._has("oil_change_date") || !this._has("oil_change_odometer");
     $(".rot").hidden = !this._has("tire_rotation_date");
+    $(".stat").hidden = !this._has("status_entity");
     $(".svc").hidden = !(this._has("service_date") || this._has("service_distance"));
     const hasImg = !!(this._hass && this._hass.states[this._e.image] && this._hass.states[this._e.image].attributes.entity_picture);
     $(".hero").hidden = !hasImg; $(".dots").hidden = !hasImg;
@@ -360,7 +366,7 @@ class MazdaCard extends HTMLElement {
   </div>
   <div class="dots" role="group" aria-label="Choose view"><button data-i="0" aria-label="Photo" aria-current="true"></button><button data-i="1" aria-label="Status diagram" aria-current="false"></button></div>
  </section>
- <div class="namerow"><h2 class="vname"></h2><span class="loc"></span></div>
+ <div class="namerow"><h2 class="vname"></h2><div class="chips"><span class="stat" hidden><ha-state-icon></ha-state-icon><span class="statlbl"></span></span><span class="loc"></span></div></div>
  <div class="alerts" role="status" hidden></div>
  <section class="zone">
   <div class="fuelrow">
@@ -424,6 +430,7 @@ class MazdaCard extends HTMLElement {
     };
     tap(this._$(".vname"), () => this._openDevice());
     tap(this._$(".loc"), () => this._moreInfo("tracker"));
+    tap(this._$(".stat"), () => this._moreInfo("status_entity"));
     tap(this._$(".pctnum"), () => this._moreInfo("fuel_pct"));
     tap(this._$(".rngnum"), () => this._moreInfo("range"));
     tap(this._$(".ring"), () => this._moreInfo("oil_life"));
@@ -516,6 +523,16 @@ class MazdaCard extends HTMLElement {
     const tr = this._s("tracker");
     const zone = tr === "home" ? "Home" : tr === "not_home" ? "Away" : tr && tr !== "unavailable" && tr !== "unknown" ? tr.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : "Unknown";
     this._$(".loc").innerHTML = svgI(tr === "home" ? MC_ICON.home : MC_ICON.away) + zone;
+    // status chip: any entity, with Home Assistant's own icon for it; yellow when on.
+    // The label is the state (HA's own wording, e.g. On/Off), or the entity's name with status_show_name.
+    const se = h.states[e.status_entity];
+    if (se) {
+      const chip = this._$(".stat"), ic = chip.querySelector("ha-state-icon");
+      ic.hass = h; ic.stateObj = se;
+      this._$(".statlbl").textContent = this._cfg.status_show_name ? se.attributes.friendly_name || se.entity_id
+        : h.formatEntityState ? h.formatEntityState(se) : se.state.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+      chip.classList.toggle("on", se.state === "on");
+    }
     // tires
     const low = {};
     ["fl", "fr", "rl", "rr"].forEach((k) => {
@@ -767,6 +784,8 @@ const MC_LABELS = {
   oil_change_odometer: "Last oil change odometer",
   tire_rotation_date: "Last tire rotation date",
   miles_per_year: "Distance per year",
+  status_entity: "Status chip",
+  status_show_name: "Status chip shows the name",
   recommended_psi: "Recommended tire pressure",
   low_fuel_pct: "Low fuel (%)",
   service_soon_days: "Service soon (days)",
@@ -781,6 +800,8 @@ const MC_HELPERS = {
   oil_change_date: "input_datetime helper. With the odometer helper, enables the Changed button.",
   oil_change_odometer: "input_number helper.",
   tire_rotation_date: "input_datetime helper. Shows the tire rotation item.",
+  status_entity: "Any entity. Shown left of the location, in yellow when on.",
+  status_show_name: "Off: the chip shows the state (On, Off). On: the entity's name.",
   recommended_psi: "From the sticker on the driver's door jamb.",
   body_color: "Any CSS color, e.g. #1b1e22.",
 };
@@ -794,6 +815,8 @@ const MC_SCHEMA = [
       { name: "oil_change_odometer", selector: { entity: { domain: "input_number" } } },
       { name: "tire_rotation_date", selector: { entity: { domain: "input_datetime" } } },
       { name: "miles_per_year", selector: { entity: { domain: "sensor" } } },
+      { name: "status_entity", selector: { entity: {} } },
+      { name: "status_show_name", selector: { boolean: {} } },
     ],
   },
   {
