@@ -146,7 +146,7 @@ Charts come from Home Assistant's long-term statistics, so they cover as far bac
 
 ## Development
 
-The card is a single dependency-free file, `src/mazda-card.js`, with no build step.
+The card is a single dependency-free file, `mazda-card.js`, with no build step.
 
 ```bash
 npm install                        # Playwright, for the render test
@@ -169,7 +169,7 @@ This project isn't affiliated with or endorsed by Mazda Motor Corporation. "Mazd
 MIT © [crash0verride11](https://github.com/crash0verride11)
 
 [home-assistant]: https://www.home-assistant.io/
-[mazda-cs]: https://github.com/fano0001/home-assistant-mazda
+[mazda-cs]: https://github.com/crash0verride11/home-assistant-mazda
 [releases]: https://github.com/crash0verride11/mazda-card/releases
 [hacs-custom]: https://hacs.xyz/docs/faq/custom_repositories/
 [hacs-badge]: https://img.shields.io/badge/HACS-custom-orange.svg?style=flat-square

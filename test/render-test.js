@@ -1,4 +1,4 @@
-// Renders src/mazda-card.js in headless Chromium against a mocked `hass` object
+// Renders mazda-card.js in headless Chromium against a mocked `hass` object
 // and writes screenshots to test/output/. Exits non-zero on any page error.
 //
 //   npm install                       (once, installs Playwright)
@@ -115,7 +115,7 @@ async function mount(browser, config, { image = true, extras = true, theme = HA_
       const d = MDI[s.attributes.icon] || "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z";
       this.innerHTML = '<svg viewBox="0 0 24 24" style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)"><path fill="currentColor" d="' + d + '"/></svg>'; } });</script>
     <div id="w" style="width:420px"></div></body>`);
-  await page.addScriptTag({ content: fs.readFileSync(path.join(ROOT, "src/mazda-card.js"), "utf8") });
+  await page.addScriptTag({ content: fs.readFileSync(path.join(ROOT, "mazda-card.js"), "utf8") });
 
   await page.evaluate(({ vehicle, extras, device, hero, config }) => {
     const states = {}, entities = {};

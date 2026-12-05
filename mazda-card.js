@@ -1,6 +1,6 @@
 /*
  * mazda-card — Home Assistant Lovelace card for Mazda vehicles on the mazda_cs integration
- * (https://github.com/fano0001/home-assistant-mazda). Single file, no dependencies.
+ * (https://github.com/crash0verride11/home-assistant-mazda). Single file, no dependencies.
  */
 const MC_VERSION = "3.0.0";
 

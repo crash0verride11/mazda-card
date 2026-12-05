@@ -12,12 +12,12 @@
     "mazda",
     "mazda-connected-services"
   ],
-  "module": "src/mazda-card.js",
+  "module": "mazda-card.js",
   "repository": "github:crash0verride11/mazda-card",
   "author": "crash0verride11 <https://github.com/crash0verride11>",
   "license": "MIT",
   "scripts": {
-    "check": "node --check src/mazda-card.js",
+    "check": "node --check mazda-card.js",
     "test": "node test/render-test.js",
     "readme-images": "node test/render-test.js --readme"
   },
