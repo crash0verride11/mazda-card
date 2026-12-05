@@ -41,7 +41,7 @@ const HERO = fs.existsSync(heroPath)
 const DEVICE = "dev_mazda3";
 const VEHICLE = [
   ["image", "image.mazda3_vehicle_image", "vehicle_image", "x", { entity_picture: "@HERO@" }],
-  ["tracker", "device_tracker.mazda3_device_tracker", "device_tracker", "home", {}],
+  ["tracker", "device_tracker.mazda3_location", "location", "home", {}],
   ["lock", "lock.mazda3_lock", "lock", "unlocked", {}],
   ["flash", "button.mazda3_flash_lights", "flash_lights", "unknown", {}],
   ["flash_count", "select.mazda3_flash_light_count", "flash_light_count", "2", { options: ["2", "10", "30"] }],
@@ -69,6 +69,7 @@ const VEHICLE = [
   ["door_pf", "binary_sensor.mazda3_passenger_door", "passenger_door", "off", {}],
   ["door_dr", "binary_sensor.mazda3_rear_left_door", "rear_left_door", "off", {}],
   ["door_pr", "binary_sensor.mazda3_rear_right_door", "rear_right_door", "off", {}],
+  ["hood", "binary_sensor.mazda3_hood", "hood", "off", {}],
   ["hatch", "binary_sensor.mazda3_trunk", "trunk", "on", {}],
   ["fuel_lid", "binary_sensor.mazda3_fuel_lid", "fuel_lid", "off", {}],
   ["oil_life", "sensor.mazda3_oil_life_remaining", "dr_oil_deteriorate_level", "60", { unit_of_measurement: "%" }],
@@ -173,6 +174,12 @@ async function run(browser, label, config, opts) {
   const statusH = await height(".vstatus");
   await click(".ctab[data-v=details]"); await page.waitForTimeout(400);
   await shot("details-odometer");
+  const trendState = () => page.evaluate(() => { const r = window.card.shadowRoot, c = r.querySelector(".chart.trendable");
+    return c ? `${r.querySelectorAll(".chart .trend").length} line, ${getComputedStyle(r.querySelector(".chart .trend")).display}, pressed=${c.getAttribute("aria-pressed")}` : "no trend chart"; });
+  const trendLog = [await trendState()];
+  await click(".chart.trendable"); trendLog.push(await trendState()); await shot("details-odometer-notrend");
+  await click(".chart.trendable"); trendLog.push(await trendState());
+  console.log(`${label} trend: ${trendLog.join(" -> ")}`);
   const detailsH = await height(".vdetails");
   await click('[data-r="21"]'); await page.waitForTimeout(300);
   await shot("details-odometer-21d");

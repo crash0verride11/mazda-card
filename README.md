@@ -18,11 +18,11 @@ One card for everything the car reports: a photo and a top-down status diagram, 
 ## Features
 
 - **Zero-config setup.** Finds your vehicle and all of its entities from the integration, whatever you named the car. Pick a vehicle in the editor only if you have more than one.
-- **Photo and status diagram.** Swipe between the integration's vehicle image and a top-down view where open doors, hatch and fuel lid show in red and low tires in amber, with all four pressures beside it.
-- **An alert strip that stays out of the way.** It appears only when something is wrong: doors or fuel lid open, oil or brake fluid low, low tires, TPMS faults, lights left on, hazards on, low fuel. Critical items sort above warnings. Tap the strip to jump to the diagram.
+- **Photo and status diagram.** Swipe between the integration's vehicle image and a top-down view where open doors, hood, hatch and fuel lid show in red and low tires in amber, with all four pressures beside it.
+- **An alert strip that stays out of the way.** It appears only when something is wrong: doors, hood, hatch or fuel lid open, oil or brake fluid low, low tires, TPMS faults, lights left on, hazards on, low fuel. Critical items sort above warnings. Tap the strip to jump to the diagram.
 - **Remote controls with a confirm step.** Lock, flash lights (pick 2, 10 or 30 flashes), hazards, and an optional garage door. Unlocking, turning hazards on and opening the garage take a second tap; the safe direction takes one.
 - **Maintenance at a glance.** Oil life with distance to the next change, the next service, and optional tire rotation tracking. A dot on the Details tab means something is due soon.
-- **History.** Odometer (all time or the last 21 days), last-drive fuel economy, fuel level and tire pressures, drawn from Home Assistant's long-term statistics. No other cards needed.
+- **History.** Odometer (all time, with a trend line you can tap off, or the last 21 days), last-drive fuel economy, fuel level and tire pressures, drawn from Home Assistant's long-term statistics. No other cards needed.
 - **Fits in.** Uses your theme's font and colors, works in light and dark, and tapping the name, location, fuel, range, oil life, next oil change, tire rotation or a history figure opens Home Assistant's own device page or more-info dialog.
 
 ## Requirements

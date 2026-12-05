@@ -9,7 +9,7 @@ const MC_VERSION = "3.0.0";
 // vehicle nickname or Home Assistant language. The suffix is only a fallback for renamed setups.
 const MC_KEYS = {
   image: ["image", "vehicle_image"],
-  tracker: ["device_tracker", "device_tracker"],
+  tracker: ["device_tracker", "location"],
   lock: ["lock", "lock"],
   flash: ["button", "flash_lights"],
   flash_count: ["select", "flash_light_count"],
@@ -37,6 +37,7 @@ const MC_KEYS = {
   door_pf: ["binary_sensor", "passenger_door"],
   door_dr: ["binary_sensor", "rear_left_door"],
   door_pr: ["binary_sensor", "rear_right_door"],
+  hood: ["binary_sensor", "hood"],
   hatch: ["binary_sensor", "trunk"],
   fuel_lid: ["binary_sensor", "fuel_lid"],
   oil_life: ["sensor", "dr_oil_deteriorate_level", "oil_health"],
@@ -124,9 +125,10 @@ button:focus-visible,.carousel:focus-visible{outline:2px solid var(--mc-accent);
 .tire.low .v{color:var(--mc-warn-t)}
 .car .bodyp{fill:var(--mc-body);stroke:var(--mc-rim);stroke-width:1.2}
 .car .glass{fill:var(--mc-glass)}
+.car .grille{fill:#0b0c0e}.car .lamp{fill:#3b434b}.car .drl{fill:none;stroke:#eef2f5;stroke-width:.8;stroke-linecap:round}.car .tail{fill:#6e2328}
 .car .wheel{fill:var(--mc-wheel)}.car .wheel.low{fill:var(--mc-warn)}
 .car .panel{fill:transparent}.car .panel.open{fill:var(--mc-crit)}
-.car .swing{stroke:var(--mc-crit);stroke-width:4;stroke-linecap:round;opacity:0}.car .swing.open{opacity:1}
+.car .swing{stroke:var(--mc-crit);stroke-width:4;stroke-linecap:round;opacity:0}.car .swing.open{opacity:1}.car .mirror.open{opacity:0}
 .car .seam{stroke:rgba(255,255,255,.28);stroke-width:1.2;fill:none}
 .car .lid{fill:var(--mc-body);stroke:rgba(255,255,255,.35)}.car .lid.open{fill:var(--mc-crit)}
 
@@ -183,7 +185,7 @@ button:focus-visible,.carousel:focus-visible{outline:2px solid var(--mc-accent);
 @media (prefers-reduced-motion:no-preference){
  .ctl{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s,background .2s}
  .ctls.flashing .opt:nth-child(2){transition-delay:.04s}.ctls.flashing .opt:nth-child(3){transition-delay:.08s}
- .panel,.swing,.wheel,.lid,.bar i{transition:all .25s}}
+ .panel,.swing,.wheel,.lid,.mirror,.bar i{transition:all .25s}}
 
 /* details */
 .maint{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;align-items:center}
@@ -223,6 +225,8 @@ button:focus-visible,.carousel:focus-visible{outline:2px solid var(--mc-accent);
 .chart .xl{bottom:5px;transform:translateX(-50%);white-space:nowrap}
 .chart .xl.yr{color:var(--mc-fg);font-weight:500}
 .chart svg{width:100%;height:100%;display:block;overflow:visible}
+.chart.trendable{cursor:pointer}
+.chart.notrend .trend{display:none}
 .chart .ax{position:absolute;font-size:10px;color:var(--mc-muted);font-variant-numeric:tabular-nums;line-height:1}
 .chart .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--mc-muted);text-align:center;padding:0 12px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mc-muted)}
@@ -241,19 +245,25 @@ button:focus-visible,.carousel:focus-visible{outline:2px solid var(--mc-accent);
 @media (prefers-reduced-motion:reduce){.cardtabs::before{transition:none}}
 `;
 
-const CAR_SVG = `<svg class="car" viewBox="0 0 160 300" role="img" aria-label="Top-down view showing doors, hatch, fuel lid and tires">
-<rect class="wheel" data-w="fl" x="21" y="58" width="11" height="36" rx="4"/><rect class="wheel" data-w="fr" x="128" y="58" width="11" height="36" rx="4"/>
-<rect class="wheel" data-w="rl" x="21" y="202" width="11" height="36" rx="4"/><rect class="wheel" data-w="rr" x="128" y="202" width="11" height="36" rx="4"/>
-<path class="bodyp" d="M50 22C62 13 98 13 110 22C124 31 130 48 130 70L132 232C132 262 124 276 110 281C94 286 66 286 50 281C36 276 28 262 28 232L30 70C30 48 36 31 50 22Z"/>
-<path class="bodyp" d="M30 98L18 94 18 104 30 106Z M130 98L142 94 142 104 130 106Z"/>
-<path class="glass" d="M44 94C60 85 100 85 116 94L111 124C92 118 68 118 49 124Z"/><path class="glass" d="M49 212C68 218 92 218 111 212L115 238C97 247 63 247 45 238Z"/>
-<path class="seam" d="M48 126L48 210 M112 126L112 210 M30 158L48 158 M112 158L130 158 M46 252C66 258 94 258 114 252"/>
-<path class="panel" data-p="df" d="M30 100L46 100 47 157 30 157Z"/><path class="panel" data-p="dr" d="M30 159L47 159 47 214 31 214Z"/>
-<path class="panel" data-p="pf" d="M130 100L114 100 113 157 130 157Z"/><path class="panel" data-p="pr" d="M130 159L113 159 113 214 129 214Z"/>
-<path class="panel" data-p="hatch" d="M46 253C66 259 94 259 114 253L112 279C94 285 66 285 48 279Z"/>
-<line class="swing" data-s="df" x1="30" y1="102" x2="6" y2="140"/><line class="swing" data-s="dr" x1="30" y1="161" x2="6" y2="198"/>
-<line class="swing" data-s="pf" x1="130" y1="102" x2="154" y2="140"/><line class="swing" data-s="pr" x1="130" y1="161" x2="154" y2="198"/>
-<rect class="lid" data-lid x="127" y="224" width="5" height="11" rx="1.5"/></svg>`;
+const CAR_SVG = `<svg class="car" viewBox="0 0 160 300" role="img" aria-label="Top-down view showing doors, hood, hatch, fuel lid and tires">
+<rect class="wheel" data-w="fl" x="20.5" y="51" width="12" height="38" rx="3.5"/><rect class="wheel" data-w="fr" x="127.5" y="51" width="12" height="38" rx="3.5"/>
+<rect class="wheel" data-w="rl" x="20.5" y="217" width="12" height="38" rx="3.5"/><rect class="wheel" data-w="rr" x="127.5" y="217" width="12" height="38" rx="3.5"/>
+<path class="bodyp" d="M80 12C92 12 106 14 115 18.5C124 23 129.5 31 131.5 42C132.5 50 133 60 133 70C133 85 131.5 96 131.5 110L131.5 150C131.5 175 133.5 200 133.5 225C133.5 258 131 272 124 279C114 285 98 287 80 287C62 287 46 285 36 279C29 272 26.5 258 26.5 225C26.5 200 28.5 175 28.5 150L28.5 110C28.5 96 27 85 27 70C27 60 27.5 50 28.5 42C30.5 31 36 23 45 18.5C54 14 68 12 80 12Z"/>
+<path class="bodyp mirror" data-m="df" d="M28.6 110L19 113.5C17 114.3 16.6 117.2 18.2 118.6L28.6 121Z"/><path class="bodyp mirror" data-m="pf" d="M131.4 110L141 113.5C143 114.3 143.4 117.2 141.8 118.6L131.4 121Z"/>
+<path class="grille" d="M53 15.4C63 13.6 97 13.6 107 15.4L106 18C96.5 16.6 63.5 16.6 54 18Z"/>
+<path class="lamp" d="M54 16.5C48.5 17.4 41 20.6 36.8 24C32.8 27.4 30.4 34 29.5 47.5C31.2 38.5 34.2 32 38.5 28C42.8 24 48.2 21.2 54.8 19.3Z M106 16.5C111.5 17.4 119 20.6 123.2 24C127.2 27.4 129.6 34 130.5 47.5C128.8 38.5 125.8 32 121.5 28C117.2 24 111.8 21.2 105.2 19.3Z"/><path class="drl" d="M52.6 18.2C46 19.8 39.6 23.4 35.8 27.4C33.4 30 32 33.2 31.2 37 M107.4 18.2C114 19.8 120.4 23.4 124.2 27.4C126.6 30 128 33.2 128.8 37"/>
+<path class="tail" d="M26.7 250C27 264 30 273.5 36.5 279.2L41.5 281.2L40.4 277C34.8 272.5 31.6 263 31 250Z M133.3 250C133 264 130 273.5 123.5 279.2L118.5 281.2L119.6 277C125.2 272.5 128.4 263 129 250Z"/>
+<path class="glass" d="M40 101C58 94 102 94 120 101L114.5 144C98 140.5 62 140.5 45.5 144Z"/>
+<path class="glass" d="M31.5 113C37 120 42.5 130 44.5 145L44.8 159.5L31 159.5Z M31 160.5L44.8 160.5L45.2 204L31.4 196Z M128.5 113C123 120 117.5 130 115.5 145L115.2 159.5L129 159.5Z M129 160.5L115.2 160.5L114.8 204L128.6 196Z"/>
+<path class="glass" d="M51 230C66 233 94 233 109 230L111.5 251C96 255 64 255 48.5 251Z"/>
+<path class="seam" d="M38 31C52 25 108 25 122 31 M38 31C39 55 39.8 80 40 100 M122 31C121 55 120.2 80 120 100 M28.4 101L40 101 M131.6 101L120 101 M28.5 160L44.8 160 M131.5 160L115.2 160 M27 214L45.2 206 M133 214L114.8 206 M45.5 144C45 170 45.3 200 47 224 M114.5 144C115 170 114.7 200 113 224 M47 224C64 228.5 96 228.5 113 224 M47 224L41.5 278 M113 224L118.5 278"/>
+<path class="panel" data-p="df" d="M28.4 101L40 101 44.6 145 44.8 159.5 28.5 159.5 28.5 110C28.5 105 28.45 103 28.4 101Z"/><path class="panel" data-p="dr" d="M28.5 160.5L44.8 160.5 45.2 205.5 27 213.5C27.3 196 28.5 175 28.5 160.5Z"/>
+<path class="panel" data-p="pf" d="M131.6 101L120 101 115.4 145 115.2 159.5 131.5 159.5 131.5 110C131.5 105 131.55 103 131.6 101Z"/><path class="panel" data-p="pr" d="M131.5 160.5L115.2 160.5 114.8 205.5 133 213.5C132.7 196 131.5 175 131.5 160.5Z"/>
+<path class="panel" data-p="hood" d="M38 31C52 25 108 25 122 31C121 55 120.2 80 120 100C102 93.5 58 93.5 40 100C39.8 80 39 55 38 31Z"/>
+<path class="panel" data-p="hatch" d="M47 224C64 228.5 96 228.5 113 224L118.5 278C106 284 54 284 41.5 278Z"/>
+<line class="swing" data-s="df" x1="28.4" y1="103" x2="5" y2="140"/><line class="swing" data-s="dr" x1="28.5" y1="162" x2="5" y2="199"/>
+<line class="swing" data-s="pf" x1="131.6" y1="103" x2="155" y2="140"/><line class="swing" data-s="pr" x1="131.5" y1="162" x2="155" y2="199"/>
+<rect class="lid" data-lid x="26.5" y="227" width="4.5" height="10" rx="1.5"/></svg>`;
 
 let MC_LANG = "en-US";
 const fmtInt = (n) => (n == null || isNaN(n) ? "—" : Math.round(n).toLocaleString(MC_LANG));
@@ -274,7 +284,7 @@ class MazdaCard extends HTMLElement {
     const c = { ...(config || {}) };
     this._cfg = { service_soon_days: 14, service_soon_miles: 500, rotation_months: 6, low_fuel_pct: 25, ...c };
     this.style.setProperty("--mazda-card-body-color", this._cfg.body_color || "#1b1e22");
-    this._view = "status"; this._hist = "odo"; this._odoRange = "all";
+    this._view = "status"; this._hist = "odo"; this._odoRange = "all"; this._trend = true;
     this._pending = null; this._showAll = false; this._cache = {};
     this._e = {}; this._entsRef = null; this._sig = null;
     if (this.shadowRoot) { this._build(); if (this._hass) this.hass = this._hass; }
@@ -480,9 +490,15 @@ class MazdaCard extends HTMLElement {
     const pb = this._$(".panelbox");
     pb.addEventListener("click", (e) => {
       const b = e.target.closest("[data-r]"); if (b) { this._odoRange = b.dataset.r; this._renderHistory(); return; }
-      const f = e.target.closest("[data-k]"); if (f) this._moreInfo(f.dataset.k);
+      const f = e.target.closest("[data-k]"); if (f) { this._moreInfo(f.dataset.k); return; }
+      const c = e.target.closest(".chart.trendable"); if (c) this._toggleTrend(c);
     });
-    pb.addEventListener("keydown", (e) => { const f = e.target.closest("[data-k]"); if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this._moreInfo(f.dataset.k); } });
+    pb.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const f = e.target.closest("[data-k]"), c = e.target.closest(".chart.trendable");
+      if (f || c) e.preventDefault();
+      if (f) this._moreInfo(f.dataset.k); else if (c) this._toggleTrend(c);
+    });
     this.shadowRoot.querySelectorAll(".ctab").forEach((b) => b.addEventListener("click", () => {
       const vs = this._$(".vstatus"); if (!vs.hidden && vs.offsetHeight) this._statusH = vs.offsetHeight;
       this._view = b.dataset.v;
@@ -548,7 +564,8 @@ class MazdaCard extends HTMLElement {
     const rec = this._cfg.recommended_psi != null ? `Recommended ${this._cfg.recommended_psi} ${this._u("tire_fl", "psi")}` : "";
     this._$(".tnote").textContent = [tud ? "Tire pressures read " + shortDate(tud) : "", rec].filter(Boolean).join(" · ");
     // doors
-    ["df", "dr", "pf", "pr"].forEach((k) => { const o = this._on("door_" + k); this._$(`[data-p="${k}"]`).classList.toggle("open", o); this._$(`[data-s="${k}"]`).classList.toggle("open", o); });
+    ["df", "dr", "pf", "pr"].forEach((k) => { const o = this._on("door_" + k); this._$(`[data-p="${k}"]`).classList.toggle("open", o); this._$(`[data-s="${k}"]`).classList.toggle("open", o); this._$(`[data-m="${k}"]`)?.classList.toggle("open", o); });
+    this._$('[data-p="hood"]').classList.toggle("open", this._on("hood"));
     this._$('[data-p="hatch"]').classList.toggle("open", this._on("hatch"));
     this._$("[data-lid]").classList.toggle("open", this._on("fuel_lid"));
     // fuel
@@ -574,6 +591,7 @@ class MazdaCard extends HTMLElement {
     const a = [];
     const names = { df: "Driver door", pf: "Passenger door", dr: "Rear left door", pr: "Rear right door" };
     const open = Object.keys(names).filter((k) => this._on("door_" + k)).map((k) => names[k]);
+    if (this._on("hood")) open.push("Hood");
     if (this._on("hatch")) open.push("Hatch");
     if (open.length) a.push(["c", `${open.join(" and ")} open`]);
     if (this._on("fuel_lid")) a.push(["c", "Fuel lid open"]);
@@ -674,7 +692,7 @@ class MazdaCard extends HTMLElement {
       head = this._kv([[fmtInt(odo), "Odometer", du, "odometer"], this._has("miles_per_year") && [fmtInt(this._n("miles_per_year")), "Per year", this._u("miles_per_year", du), "miles_per_year"],
         lm != null && odo != null ? [fmtInt(odo - lm), "Since oil change", du] : [fmtInt(this._n("oil_due")), "To oil change", this._u("oil_due", "mi"), "oil_due"]]);
       chartHead = `<div class="charthead"><span>${this._odoRange === "all" ? "Odometer by week, all time" : "Miles per day, last 21 days"}</span><div class="seg" role="group" aria-label="Odometer range"><button type="button" data-r="all" aria-pressed="${this._odoRange === "all"}">All time</button><button type="button" data-r="21" aria-pressed="${this._odoRange === "21"}">21 days</button></div></div>`;
-      spec = this._odoRange === "all" ? { ids: [this._e.odometer], period: "week", days: 0, types: ["state", "max"], kind: "line", unit: du }
+      spec = this._odoRange === "all" ? { ids: [this._e.odometer], period: "week", days: 0, types: ["state", "max"], kind: "line", unit: du, trend: true }
         : { ids: [this._e.odometer], period: "day", days: 21, types: ["change", "state", "max"], kind: "bar", unit: "mi", delta: true };
     } else if (t === "trip") {
       head = this._kv([[fmt1(this._n("drive_distance")), "Last drive", this._u("drive_distance", "mi"), "drive_distance"], [fmtInt(this._n("drive_time")), "Drive duration", this._u("drive_time", "min"), "drive_time"], [fmt1(this._n("drive_mpg")), "Efficiency", this._u("drive_mpg", "mpg").toLowerCase(), "drive_mpg"]]);
@@ -694,7 +712,9 @@ class MazdaCard extends HTMLElement {
     const sk = t + this._odoRange;
     if (soft && this._histKey === sk && box.querySelector(".chart")) { const k = box.querySelector(".kv"); if (k) k.outerHTML = head; return; }
     this._histKey = sk;
-    box.innerHTML = head + chartHead + `<div class="chart"><div class="empty">Loading history…</div></div>`;
+    // A chart with a trend line toggles it on tap; the choice holds across tabs until the card reloads.
+    const trend = spec.trend ? ` trendable${this._trend ? "" : " notrend"}" role="button" tabindex="0" aria-label="Trend line" aria-pressed="${this._trend}` : "";
+    box.innerHTML = head + chartHead + `<div class="chart${trend}"><div class="empty">Loading history…</div></div>`;
     this._fitChart();
     try {
       const data = await this._stats(spec.ids, spec.period, spec.days, spec.types);
@@ -734,6 +754,15 @@ class MazdaCard extends HTMLElement {
         body += `<path d="${d}" fill="none" stroke="${colors[i % colors.length]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
       });
     }
+    // Trend: least-squares line through the first series, clipped to the plot's value range.
+    if (spec.trend && series[0].length > 1) {
+      const p = series[0], n = p.length, mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n;
+      const sxx = p.reduce((a, q) => a + (q[0] - mx) ** 2, 0), m = sxx ? p.reduce((a, q) => a + (q[0] - mx) * (q[1] - my), 0) / sxx : 0;
+      const at = (x) => my + m * (x - mx), xAt = (y) => mx + (y - my) / m;
+      let ta = x0, tb = x1;
+      if (m) { ta = Math.max(ta, Math.min(xAt(y0), xAt(y1))); tb = Math.min(tb, Math.max(xAt(y0), xAt(y1))); }
+      if (tb > ta) body += `<line class="trend" x1="${X(ta).toFixed(1)}" y1="${Y(at(ta)).toFixed(1)}" x2="${X(tb).toFixed(1)}" y2="${Y(at(tb)).toFixed(1)}" stroke="var(--mc-muted)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+    }
     const ticks = this._ticks(x0, x1);
     let grid = "", xl = "";
     ticks.forEach((tk) => {
@@ -765,6 +794,10 @@ class MazdaCard extends HTMLElement {
       }
     }
     return out;
+  }
+  _toggleTrend(c) {
+    this._trend = !this._trend;
+    c.classList.toggle("notrend", !this._trend); c.setAttribute("aria-pressed", this._trend);
   }
   // Size the chart so the Details view lands close to the Status view's height.
   _fitChart() {

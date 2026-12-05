@@ -20,7 +20,7 @@ The written record of what the card looks like and why, as of v3.0.0. The README
 
 1. **4:3 carousel, two panes, manual only.** It never switches on its own.
    - Pane 1: the integration's vehicle image, full-bleed, with the bottom 20% fading into the card background. Hidden when the integration has no image.
-   - Pane 2: the status diagram. "Tire pressures read <date> · Recommended N psi" at the top (the recommended part only when `recommended_psi` is set). Tire pressures are pinned left and right, with a top-down car between them. Open doors, hatch and fuel lid fill red; a low tire turns amber.
+   - Pane 2: the status diagram. "Tire pressures read <date> · Recommended N psi" at the top (the recommended part only when `recommended_psi` is set). Tire pressures are pinned left and right, with a top-down car between them. Open doors, hood, hatch and fuel lid fill red; a low tire turns amber.
    - Dots: centered, 16px above the bottom of the carousel, in a frosted pill. The inactive dot is an outlined ring; the active one is a filled, elongated pill.
 2. **Name row**, directly below the photo: the vehicle name in sentence case, letter-spaced, on the left (it opens the device page). Location on the right, with no fill and a 1px divider on its left (it opens the tracker's more-info). Optional status chip (`status_entity`) just left of the location, styled the same: the entity's own icon (via `<ha-state-icon>`) and its state in Home Assistant's wording (On, Off; `hass.formatEntityState`), or its friendly name with `status_show_name: true`, in the text color when off and yellow (`--state-light-active-color`) when on; it opens the entity's more-info.
 3. **Alert strip**, below the name row. **Hidden entirely when nothing is flagged.**
@@ -45,7 +45,7 @@ The written record of what the card looks like and why, as of v3.0.0. The README
     - The oil life ring, Next oil change and Tire rotation open their more-info dialogs.
     - Last oil change and the button show when the oil helpers are configured; Tire rotation when its helper is. When an item is due soon, its label and value turn amber; the detail line stays neutral. Last oil change never turns amber.
 - **History.** Square segmented tabs: Odometer (default), Trips, Fuel, Tires. Each tab has three figures above the chart, split by dividers. Each figure's unit sits beside the value at label size (11px, muted); labels are sentence case and name the figure, not the unit. Each figure opens its entity's more-info, except the ones with no single entity behind them (Since oil change, Average tire pressure). Tires shows average pressure, TPMS (OK / Fault) and TPMS battery (OK / Low).
-  - Odometer opens on all time (weekly line) with a switch to the last 21 days (daily bars).
+  - Odometer opens on all time (weekly line) with a switch to the last 21 days (daily bars). The all-time chart shows a least-squares trend line (dashed, muted, 1.5px, clipped to the plot) that's on when the card loads; tapping the chart turns it off and on, and the choice holds across tabs until the card reloads.
   - Charts are drawn by the card from `recorder/statistics_during_period` (long-term statistics), in square frames.
   - X-axis ticks: spans up to 60 days get a dashed gridline every Sunday, labelled with the date. Longer spans get a short tick each month, labels on Jan/Apr/Jul/Oct, and a stronger full-height line at each new year, labelled with the year. Past about 2½ years, only years are labelled.
   - Chart height is set when Details opens so the Details view lands close to the Status view's height: minimum 220px, maximum 400px.
@@ -54,9 +54,9 @@ The written record of what the card looks like and why, as of v3.0.0. The README
 
 - Tire rotation is shown as months since the last rotation, because nothing records the odometer at a rotation. It counts as due at `rotation_months`.
 - The Details dot lights for oil, next service or tire rotation.
-- Alerts, critical: doors or hatch open, fuel lid open, oil level low, brake fluid low. Warning: oil due for a change, low tire (the car's own low-pressure warning for that tire; if there isn't one, more than 4 under `recommended_psi`), TPMS fault, TPMS sensor battery, light problem, exterior lights left on, hazards on, low fuel.
+- Alerts, critical: doors, hood or hatch open, fuel lid open, oil level low, brake fluid low. Warning: oil due for a change, low tire (the car's own low-pressure warning for that tire; if there isn't one, more than 4 under `recommended_psi`), TPMS fault, TPMS sensor battery, light problem, exterior lights left on, hazards on, low fuel.
 
 ## Open questions
 
-- Vehicle artwork. The top-down silhouette and the fallback when the integration has no photo are placeholders. A finished vector needs each door, the hatch, the fuel lid and each wheel as separate shapes with the same `data-p`, `data-s`, `data-w` and `data-lid` hooks the current one uses.
+- Vehicle artwork. The top-down silhouette and the fallback when the integration has no photo are placeholders. A finished vector needs each door, the hood, the hatch, the fuel lid and each wheel as separate shapes with the same `data-p`, `data-s`, `data-w` and `data-lid` hooks the current one uses.
 - The Details view doesn't show the vehicle name.
