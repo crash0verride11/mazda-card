@@ -1,6 +1,6 @@
 # Mazda Card: design spec
 
-The written record of what the card looks like and why, as of v3.0.0. The README covers setup; this file is for anyone changing the design.
+The written record of what the card looks like and why, as of v0.1.0. The README covers setup; this file is for anyone changing the design.
 
 ## Visual language
 

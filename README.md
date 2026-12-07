@@ -48,7 +48,7 @@ The card isn't in the HACS default store yet, so add it as a custom repository:
 3. Add it as a dashboard resource (**Settings → Dashboards → ⋮ → Resources**), or in YAML:
    ```yaml
    resources:
-     - url: /local/mazda-card.js?v=3.0.0
+     - url: /local/mazda-card.js?v=0.1.0
        type: module
    ```
    Change the `?v=` each time you update the file. Home Assistant caches `/local/` files for a month, and a new URL is what makes browsers fetch the new version.

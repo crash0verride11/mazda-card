@@ -2,7 +2,7 @@
  * mazda-card — Home Assistant Lovelace card for Mazda vehicles on the mazda_cs integration
  * (https://github.com/crash0verride11/home-assistant-mazda). Single file, no dependencies.
  */
-const MC_VERSION = "3.0.0";
+const MC_VERSION = "0.1.0";
 
 // Card key -> [entity domain, mazda_cs translation_key, entity_id suffix fallback].
 // Entities are found on the vehicle's device by translation_key, so they work whatever the

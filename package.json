@@ -1,6 +1,6 @@
 {
   "name": "mazda-card",
-  "version": "3.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Home Assistant Lovelace card for Mazda vehicles on the Mazda Connected Services (mazda_cs) integration.",
   "keywords": [
